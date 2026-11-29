@@ -7,26 +7,28 @@
             </div>
         </div>
         <div class="w-full flex items-center">
-            <scroll-view scroll-x="true" :enable-flex="true" class="min-w-0 flex-1 whitespace-nowrap"
-                @scrolltolower="loadMore">
-                <div v-for="item in listData" :key="item.id" @click="onCheck(item)"
-                    class="text-gray-333 text-13px inline-flex items-center justify-center px-12px min-w-70px py-9px mr-8px rounded-sm relative box-border overflow-hidden"
-                    style="border: 1px solid #ddd;"
-                    :class="{ activeBoxName: curSelectIdcards.some(el => el.id === item.id) }">
-                    {{ item.realname }}
-                    <div v-if="curSelectIdcards.some(el => el.id === item.id)" class="idcard-selected-corner">
-                        <u-icon name="checkmark" color="#ffffff" size="9px" class="absolute bottom-0 right-0"></u-icon>
+            <div class="min-w-0 flex-1 relative overflow-hidden">
+                <scroll-view scroll-x="true" :enable-flex="true" class="w-full whitespace-nowrap"
+                    @scrolltolower="loadMore">
+                    <div v-for="item in listData" :key="item.id" @click="onCheck(item)"
+                        class="text-gray-333 text-13px inline-flex items-center justify-center px-12px min-w-70px py-9px mr-8px rounded-sm relative box-border overflow-hidden"
+                        style="border: 1px solid #ddd;"
+                        :class="{ activeBoxName: curSelectIdcards.some(el => el.id === item.id) }">
+                        {{ item.realname }}
+                        <div v-if="curSelectIdcards.some(el => el.id === item.id)" class="idcard-selected-corner">
+                            <u-icon name="checkmark" color="#ffffff" size="9px" class="absolute bottom-0 right-0"></u-icon>
+                        </div>
                     </div>
+                </scroll-view>
+                <div class="absolute right-0 top-0 bottom-0 w-12px pointer-events-none"
+                    style="background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.8));">
                 </div>
-            </scroll-view>
+            </div>
             <div @click="onOpen"
-                class="text-gray-333 text-13px flex-none flex items-center rounded-sm px-12px py-9px relative"
+                class="text-gray-333 text-13px flex-none flex items-center rounded-sm px-12px py-9px"
                 style="border: 1px solid #ddd;">
                 <span class="mr-4px">选择/新增</span>
                 <u-icon name="arrow-right" size="12px" color="#666666"></u-icon>
-                <div class="absolute -left-12px top-0 h-33px w-12px"
-                    style="background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.8));">
-                </div>
             </div>
         </div>
         <div v-if="!curSelectIdcards.length" class="h-14px w-full"></div>

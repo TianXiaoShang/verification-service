@@ -188,11 +188,9 @@ export default {
 		this.coupon_id = options.coupon_id;
 		this.order_id = options.order_id;
 		this.waitLogin().then(() => {
-			this.request('film.detail', { cinema_id: this.cinema_id, film_id: this.film_id }).then(res => {
+			this.request('row.index', { cinema_id: this.cinema_id, film_id: this.film_id, coupon_id: this.coupon_id }).then(res => {
 				// 影片标题等信息
 				this.filmData = res.film;
-			})
-			this.request('row.index', { cinema_id: this.cinema_id, film_id: this.film_id, coupon_id: this.coupon_id }).then(res => {
 				this.setting = res.setting;
 				this.dateList = res.rows && Object.keys(res.rows).length ? Object.keys(res.rows).map(key => {
 					return {

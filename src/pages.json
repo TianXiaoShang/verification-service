@@ -143,6 +143,18 @@
           }
         },
         {
+          "path": "change/index",
+          "style": {
+            "navigationBarTitleText": "订单改签"
+          }
+        },
+        {
+          "path": "change/confirm",
+          "style": {
+            "navigationBarTitleText": "确认改签"
+          }
+        },
+        {
           "path": "ticket/index",
           "style": {
             "navigationBarTitleText": "订单详情"

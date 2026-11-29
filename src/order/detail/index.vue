@@ -3,14 +3,15 @@
         <loading />
         <!-- 倒计时区域 -->
         <div v-if="order.id && !loadBooking" :style="{
-            background: order.status == 2 ? '#2ACB95' :
+            background: isChangedSource ? '#EEF2F6' : order.status == 2 ? '#2ACB95' :
                 order.status == 1 ? '#FF214C' :
                     order.status == 3 ? '#FF9933' :
                         order.status == 4 || order.status == 11 ? '#CCCCCC' : '',
-        }" class="p-30px flex flex-col justify-center items-center text-white relative">
+        }" :class="isChangedSource ? 'text-gray-666' : 'text-white'"
+            class="p-30px flex flex-col justify-center items-center relative">
             <div class="text-16 font-semibold">
-                {{ orderStatus(order.status, order.pre_create, isCouponMode) }}
-                <span v-if="order.status == 1 && order.pre_create == 1 && !isCouponMode"
+                {{ displayStatus }}
+                <span v-if="!changeInfo && order.status == 1 && order.pre_create == 1 && !isCouponMode"
                     class="ml-8px absolute right-10px bottom-10px text-12px underline underline-offset-2"
                     @click="getData">刷新状态</span>
             </div>
@@ -26,14 +27,20 @@
 
         <!-- 中间内容 -->
         <div class="p-20px box-border" :class="{
-            'pb-90px': (order.status == 1 && (isCouponMode ? true : order.pre_create == 0)) || is_refund == 1,
+            'pb-90px': (!changeInfo && order.status == 1 && (isCouponMode ? true : order.pre_create == 0)) || canRefund,
         }" v-if="order.order_no && !loadBooking">
             <!-- 待支付-订单信息 -->
             <div class="bg-white p-20px mb-20px rounded-10px" v-if="order.status == 1">
                 <div class="font-semibold text-gray-333 text-16">{{ order.order_no }}</div>
                 <div class="mt-10px font-normal text-gray-999 text-14">{{ order.cinema_title }}</div>
                 <u-divider></u-divider>
-                <div class="font-semibold text-gray-333 text-16 mt-20px flex items-center">{{ order.film_title }}
+                <div class="font-semibold text-gray-333 text-16 mt-20px flex items-start justify-between">
+                    <span class="flex-1 min-w-0 break-words">{{ order.film_title }}</span>
+                    <div v-if="canChange" class="ml-10px flex-none">
+                        <u-button size="small" shape="circle" :plain="true" color="#FF214C" text="改签"
+                            :customStyle="{ height: '26px', width: '52px', minWidth: '52px', margin: 0 }" @click="toChange">
+                        </u-button>
+                    </div>
                 </div>
                 <div class="mt-10px font-normal text-gray-999 text-14">
                     {{ order.hall_title }} | {{ moment(order.entrance_time * 1000).format('YYYY-MM-DD HH:mm') }}
@@ -45,8 +52,13 @@
 
             <!-- 非待支付-订单信息 -->
             <div class="bg-white p-20px mb-20px rounded-10px" v-if="order.status != 1">
-                <div class="font-semibold text-gray-333 text-16 flex items-center">
-                    {{ order.film_title }}
+                <div class="font-semibold text-gray-333 text-16 flex items-start justify-between">
+                    <span class="flex-1 min-w-0 break-words">{{ order.film_title }}</span>
+                    <div v-if="canChange" class="ml-10px flex-none">
+                        <u-button size="small" shape="circle" :plain="true" color="#FF214C" text="改签"
+                            :customStyle="{ height: '26px', width: '52px', minWidth: '52px', margin: 0 }" @click="toChange">
+                        </u-button>
+                    </div>
                 </div>
                 <div class="font-normal mt-5px text-gray-999 text-14">
                     {{ order.hall_title }}
@@ -100,8 +112,16 @@
             </div>
 
             <div class="p-20px p-20px mb-20px rounded-10px flex justify-center text-white items-center"
-                v-if="order.status == 2" @click="toTicket" style="background: #2ACB95;">
+                v-if="order.status == 2 && !isChangedSource" @click="toTicket" style="background: #2ACB95;">
                 <u-icon name="grid" color="#fff" size="26" class="mr-5px"></u-icon>查看门票信息
+            </div>
+            <div v-if="isChangedSource" @click="openActiveOrder"
+                class="p-20px mb-20px rounded-10px flex justify-center text-white items-center" style="background: #2ACB95;">
+                查看改签后订单
+            </div>
+            <div v-if="isChangeOrder" @click="openFinancialOrder"
+                class="p-20px mb-20px rounded-10px flex justify-center text-blue items-center bg-white">
+                查看原订单
             </div>
             <div class="p-20px p-20px mb-20px rounded-10px flex justify-center text-white items-center"
                 v-if="phoneList.length" @click="showPhone = true" style="background: #4396f6;">
@@ -131,12 +151,12 @@
                     <span class="font-semibold">优惠券</span>
                     <span class="font-normal">{{ order.coupon_price }}</span>
                 </div>
-                <div v-if="order.is_pay > 0" class="flex justify-between py-15px items-center text-gray-33 text-14"
+                <div v-if="order.is_pay > 0 || isChangeOrder" class="flex justify-between py-15px items-center text-gray-33 text-14"
                     style="border-bottom: 1px solid #eee;">
-                    <span class="font-semibold">实际支付</span>
+                    <span class="font-semibold">{{ isChangeOrder ? '本次支付' : '实际支付' }}</span>
                     <span class="font-normal">{{ order.pay_price }}</span>
                 </div>
-                <div v-if="order.is_pay > 0" class="flex justify-between py-15px items-center text-gray-33 text-14"
+                <div v-if="order.is_pay > 0 && !isChangeOrder" class="flex justify-between py-15px items-center text-gray-33 text-14"
                     style="border-bottom: 1px solid #eee;">
                     <span class="font-semibold">支付方式</span>
                     <span class="font-normal">{{ order.pay_type_str || '-' }}</span>
@@ -177,7 +197,7 @@
         </div>
 
         <!-- 底部按钮 -->
-        <div v-if="order.status == 1 && (isCouponMode ? true : order.pre_create == 0)"
+        <div v-if="!changeInfo && order.status == 1 && (isCouponMode ? true : order.pre_create == 0)"
             class="fixed z-998 pb-20px bottom-0 h-70px flex items-center justify-center px-20px left-0 w-full box-border">
             <u-button shape="circle" size="normal"
                 :customStyle="{ height: '44px', width: 'calc((100vw - 40px) / 2 - 8px)', marginRight: '8px', border: '1px solid #FF214C', color: '#FF214C' }"
@@ -189,7 +209,7 @@
             </u-button>
         </div>
 
-        <div v-if="is_refund == 1" class="fixed z-998 pb-20px bottom-0 h-70px flex items-center justify-center px-20px left-0 w-full box-border">
+        <div v-if="canRefund" class="fixed z-998 pb-20px bottom-0 h-70px flex items-center justify-center px-20px left-0 w-full box-border">
             <div class="mr-15px relative overflow-hidden">
                 <!-- 这个按钮用于决定样式，点击的是pay-button-sdk -->
                 <u-button shape="circle" size="normal"
@@ -241,6 +261,7 @@
 import { sendCall } from '@/util';
 import { orderStatus } from '../util';
 import moment from 'moment';
+import { clearChangeRequestId, showChangeError } from '../change/util';
 export default {
     data() {
         return {
@@ -264,12 +285,37 @@ export default {
             loadBooking: true,
             isCouponMode: false,
             is_refund: 0,
+            changeInfo: null,
+            changeEnabled: false,
+            changedNoticeShown: false,
+            changeQueryId: 0,
+            changePageVisible: true,
             // item_order_detail: []
         }
+    },
+    computed: {
+        displayStatus() {
+            if (this.isChangedSource) return '已改签';
+            if (this.isChangeOrder && this.order.status == 2) return '改签成功';
+            return orderStatus(this.order.status, this.order.pre_create, this.isCouponMode);
+        },
+        isChangeOrder() {
+            return !!this.changeInfo && this.changeInfo.is_change_order === 1;
+        },
+        isChangedSource() {
+            return !!this.changeInfo && this.changeInfo.is_change_order === 0;
+        },
+        canRefund() {
+            return !this.changeInfo && this.is_refund == 1;
+        },
+        canChange() {
+            return !this.changeInfo && this.changeEnabled;
+        },
     },
     onLoad(options) {
         this.order_id = options.order_id;
         this.cinema_id = options.cinema_id;
+        this.changedNoticeShown = options.from_change === '1';
         console.log(options, 'order_id+cinema_id')
         // 确保已经登录完成
         this.waitLogin().then(() => {
@@ -280,12 +326,18 @@ export default {
         });
     },
     onShow() {
+        this.changePageVisible = true;
         if (this.loadFlag) {
             // 确保已经登录完成
             this.waitLogin().then(() => {
                 this.getData();
             });
         }
+    },
+    onHide() {
+        this.changePageVisible = false;
+        this.changeQueryId++;
+        this.changeEnabled = false;
     },
     methods: {
         // handleRefundError(e) {
@@ -331,6 +383,10 @@ export default {
                     if (result.confirm) {
                         this.btnLoading = true;
                         this.checkStatus().then(() => {
+                            if (this.changeInfo) {
+                                this.btnLoading = false;
+                                return;
+                            }
                             this.request("order.cancel", {
                                 order_id: this.order_id,
                                 cinema_id: this.cinema_id
@@ -352,12 +408,43 @@ export default {
             });
         },
         toPay() {
+            if (this.changeInfo) return;
             this.checkStatus().then(() => {
+                if (this.changeInfo) return;
                 this.toPath('/order/pay/index?order_id=' + this.order_id + '&cinema_id=' + this.cinema_id)
             })
         },
         toTicket() {
+            if (this.isChangedSource) {
+                this.openActiveOrder();
+                return;
+            }
             this.toPath('/order/ticket/index?order_id=' + this.order_id + '&cinema_id=' + this.cinema_id)
+        },
+        toChange() {
+            this.toPath('/order/change/index?order_id=' + this.order_id + '&cinema_id=' + this.cinema_id);
+        },
+        openActiveOrder() {
+            uni.redirectTo({ url: `/order/detail/index?order_id=${this.changeInfo.active_order_id}&cinema_id=${this.cinema_id}` });
+        },
+        openFinancialOrder() {
+            this.toPath(`/order/detail/index?order_id=${this.changeInfo.financial_order_id}&cinema_id=${this.cinema_id}&from_change=1`);
+        },
+        async loadChangeEligibility() {
+            const queryId = ++this.changeQueryId;
+            this.changeEnabled = false;
+            if (!this.changePageVisible || this.changeInfo || (this.order.channel != 4 && this.order.channel != 10)) return;
+            try {
+                const result = await this.request('change.index', {
+                    order_id: this.order_id,
+                    cinema_id: this.cinema_id,
+                    _showLoading: false,
+                    _showErrorToast: false,
+                });
+                if (queryId === this.changeQueryId && !this.changeInfo) this.changeEnabled = result.enabled === 1;
+            } catch (error) {
+                if (queryId === this.changeQueryId) showChangeError(error);
+            }
         },
         getData() {
             return this.request("order.show", {
@@ -369,6 +456,21 @@ export default {
                 this.isCouponMode = this.order.channel == 10;
                 this.refund = res.refund;
                 this.is_refund = res.is_refund;
+                this.changeInfo = res.change_info;
+                this.loadChangeEligibility();
+                if (this.changeInfo) {
+                    clearChangeRequestId(this.cinema_id, this.changeInfo.source_order_id);
+                }
+                if (this.changePageVisible && this.isChangedSource && !this.changedNoticeShown) {
+                    this.changedNoticeShown = true;
+                    uni.showModal({
+                        title: '订单已改签',
+                        content: '请查看改签后的订单及入场凭证。',
+                        confirmText: '查看新单',
+                        cancelText: '稍后查看',
+                        success: result => { if (result.confirm) this.openActiveOrder(); },
+                    });
+                }
                 // this.item_order_detail = res.item_order_detail;
                 const time = res.order.expire_time;
                 if (time && this.order.status == 1) {
@@ -380,7 +482,7 @@ export default {
                 } else {
                     this.timer && clearInterval(this.timer)
                 }
-                if (!this.isCouponMode && this.order.status == 1 && this.order.pre_create == 1) {
+                if (!this.changeInfo && !this.isCouponMode && this.order.status == 1 && this.order.pre_create == 1) {
                     this.request('booking.index' + '&cinema_id=' + this.cinema_id, { order_id: this.order_id, _showErrorToast: false }, 'POST').then(payRes => {
                         console.log(payRes, 'payRes');
                         if (!this.first) {
@@ -414,6 +516,8 @@ export default {
         },
     },
     onUnload() {
+        this.changePageVisible = false;
+        this.changeQueryId++;
         this.timer && clearInterval(this.timer)
     },
 };

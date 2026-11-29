@@ -229,11 +229,9 @@ export default {
 			this.quantity = couponRes.quantity;
 			this.seatNum = couponRes.quantity;
 			
-			this.request('film.detail', { cinema_id: this.cinema_id, film_id: this.film_id, coupon_id: this.coupon_id }).then(res => {
+			this.request('row.index', { cinema_id: this.cinema_id, film_id: this.film_id, coupon_id: this.coupon_id }).then(res => {
 				// 影片标题等信息
 				this.filmData = res.film;
-			})
-			this.request('row.index', { cinema_id: this.cinema_id, film_id: this.film_id, coupon_id: this.coupon_id }).then(res => {
 				this.setting = res.setting;
 				this.dateList = res.rows && Object.keys(res.rows).length ? Object.keys(res.rows).map(key => {
 					return {

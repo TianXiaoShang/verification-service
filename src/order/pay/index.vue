@@ -19,31 +19,23 @@
                     </div>
                 </div>
             </div>
-            <!-- 订单信息 -->
+            <!-- 演出信息 -->
             <div class="bg-white p-15px rounded-10px mt-10px">
-                <!-- <div class="font-semibold text-gray-333 text-16">{{ order.order_no }}</div> -->
-                <div class="flex items-center mt-10px font-normal text-gray-999 text-14 flex items-center">
-                    <u-icon size="18px" class="mr-4px" color="#aaa" name="clock"></u-icon>
-                    <span>
-                        {{ moment(order.create_time * 1000).format('YYYY-MM-DD HH:mm') }}
-                    </span>
+                <div class="flex items-start leading-6">
+                    <span class="w-40px mr-8px flex-none text-13px text-gray-999">场次</span>
+                    <span class="min-w-0 flex-1 text-15px font-semibold text-gray-333 break-words">{{ order.entrance_at }}</span>
                 </div>
-                <div class="flex items-center mt-10px font-normal text-gray-999 text-14">
-                    <u-icon size="18px" class="mr-4px" color="#aaa" name="map"></u-icon>
-                    {{ navigation.address }}
+                <div class="flex items-start mt-10px text-14px leading-5">
+                    <span class="w-40px mr-8px flex-none text-13px text-gray-999">场馆</span>
+                    <span class="min-w-0 flex-1 text-gray-333 break-words">{{ order.ext.hall_title }}</span>
                 </div>
-                <u-divider></u-divider>
-                <div class="flex items-center text-gray-333 text-14 font-semibold">
-                    <u-icon size="18px" class="mr-4px" color="#aaa" name="home"></u-icon>
-                    {{ order.ext.hall_title }}
+                <div class="flex items-start mt-10px text-13px leading-5">
+                    <span class="w-40px mr-8px flex-none text-gray-999">地址</span>
+                    <span class="min-w-0 flex-1 text-gray-666 break-words">{{ navigation.address }}</span>
                 </div>
-                <div class="flex items-center mt-10px font-normal text-gray-999 text-14">
-                    <u-icon size="18px" class="mr-4px" color="#aaa" name="coupon"></u-icon>
-                    {{ order.ext.film_title }}
-                </div>
-                <div class="flex items-center mt-10px font-normal text-gray-999 text-14">
-                    <u-icon size="18px" class="mr-4px" color="#aaa" name="account"></u-icon>
-                    {{ order.seats.map(el => el.name).join('、') }}
+                <div class="flex items-start mt-10px text-14px leading-5">
+                    <span class="w-40px mr-8px flex-none text-13px text-gray-999">座位</span>
+                    <span class="min-w-0 flex-1 text-gray-333 break-words">{{ order.seats.map(el => el.name).join('、') }}</span>
                 </div>
             </div>
 
