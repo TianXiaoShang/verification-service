@@ -110,7 +110,7 @@
 			<div class="flex px-16px justify-between items-center h-56px" v-if="!cantBuy && !isSelectSeat">
 				<div class="text-12px leading-17px min-w-0 flex-1">
 					<span class="text-gray-333">数量</span>
-					<span class="text-gray-999 ml-4px" v-if="setting.is_residue == '1'">
+					<span class="text-gray-999 ml-4px" v-if="rowSetting.is_residue == '1'">
 						{{ ` (余${curPart.type == 1 ? '量' : '票'}:` + ((curPart.residue || (curPart.residue === 0)) ?
 							curPart.residue : '-') + ')' }}
 					</span>
@@ -139,7 +139,7 @@
 									'未选择场次'
 							}}
 							{{ curPart.name ? ' | ' + curPart.name : '' }}
-							{{ setting.is_residue != '1' ? '' : (` | 余${curPart.type == 1 ? '量' : '票'}:` +
+							{{ rowSetting.is_residue != '1' ? '' : (` | 余${curPart.type == 1 ? '量' : '票'}:` +
 								((curPart.residue ||
 									(curPart.residue === 0)) ?
 									curPart.residue : '-')) }}
@@ -176,7 +176,7 @@ export default {
 			sell_timing: 0,
 			order_id: '',
 			is_selection: null,
-			setting: {},
+			rowSetting: {},
 
 			cinema_id: '',
 			film_id: '',
@@ -186,7 +186,7 @@ export default {
 	components: { NavBar },
 	onLoad(options) {
 		console.log(options, 'optionsoptions---33333');
-		// options = { account_id: '7672275903212161059', order_id: '1118193510321017295' }
+		// options = { account_id: '7672275903212161059', order_id: '1120045752239097295' }
 		// 2+1
 		// options = { account_id: '7672275903212161059', order_id: '1117604146467577295' }
 		// 2+1（2次测试）
@@ -232,7 +232,7 @@ export default {
 			this.request('row.index', { cinema_id: this.cinema_id, film_id: this.film_id, coupon_id: this.coupon_id }).then(res => {
 				// 影片标题等信息
 				this.filmData = res.film;
-				this.setting = res.setting;
+				this.rowSetting = res.setting;
 				this.dateList = res.rows && Object.keys(res.rows).length ? Object.keys(res.rows).map(key => {
 					return {
 						...res.rows[key],

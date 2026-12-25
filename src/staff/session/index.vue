@@ -22,29 +22,27 @@
                 <scroll-view scroll-y="true" class="pt-10px box-border" style="height: calc(100vh - 42px - 20px);"
                     @scrolltolower="searchScrollLower">
                     <div @click="toPath('/staff/check/index?id=' + item.id  + '&cinema_id=' + options.cinema_id + '&staff_id=' + options.staff_id)"
-                        class="bg-white rounded box-border p-20px relative"
-                        :class="{ 'mb-10px': index !== timeDataList.lenght - 1 }" v-for="(item, index) in timeDataList"
+                        class="session-card bg-white rounded-lg box-border p-18px mb-12px"
+                        v-for="(item, index) in timeDataList"
                         :key="index">
-                        <div class="text-14px font-normal flex justify-between items-center text-gray-999">
-                            <div class="flex font-semibold pr-20px text-16px flex-col items-center justify-center text-red"
-                                style="border-right: 1px solid #eee;">
-                                <div>{{ moment(item.entrance_time * 1000).format('HH:mm') }}</div>
-                                <div class="mt-10px min-w-60px max-w-60px text-center text-15px leading-5">{{
-                                    item.ext.hall_title
-                                }}</div>
+                        <div class="flex justify-between items-center mb-12px">
+                            <div class="session-time text-24px font-semibold text-red">
+                                {{ moment(item.entrance_time * 1000).format('HH:mm') }}
                             </div>
-                            <div class="flex-1 flex justify-between pl-20px items-center">
-                                <div>
-                                    <div class="text-gray-333 text-16px font-semibold mb-10px leading-5">
-                                        {{ item.film_title }}
-                                    </div>
-                                    <div>{{ item.ext.type_title }}</div>
-                                    <div class="mt-5px leading-5">{{ item.scan }}</div>
-                                </div>
-                                <div :class="{ 'text-green': item.state == 2 }" style="min-width: 3em">
-                                    {{ status[Number(item.state)] }}
-                                </div>
+                            <div class="session-status text-12px"
+                                :class="{ 'session-status-pending': item.state == 1, 'session-status-active': item.state == 2 }">
+                                {{ status[Number(item.state)] }}
                             </div>
+                        </div>
+                        <div class="session-title text-gray-333 text-17px font-semibold mb-8px">
+                            {{ item.film_title }}
+                        </div>
+                        <div class="session-venue text-gray-666 text-13px leading-5">
+                            {{ item.ext.hall_title }}
+                        </div>
+                        <div class="text-gray-999 text-12px leading-5">{{ item.ext.type_title }}</div>
+                        <div class="session-rule mt-14px pt-12px text-gray-999 text-12px leading-5">
+                            {{ item.scan }}
                         </div>
                     </div>
                 </scroll-view>
@@ -116,3 +114,46 @@ export default {
     },
 };
 </script>
+
+<style lang="scss" scoped>
+.session-card {
+    border: 1px solid #f0f1f3;
+    box-shadow: 0 3px 14px rgba(31, 35, 41, 0.03);
+}
+
+.session-time {
+    line-height: 30px;
+}
+
+.session-status {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #999;
+    background: #f5f5f5;
+    line-height: 18px;
+}
+
+.session-status-pending {
+    color: #c77813;
+    background: #fff5e8;
+}
+
+.session-status-active {
+    color: #159b70;
+    background: #eaf9f2;
+}
+
+.session-title {
+    line-height: 26px;
+    word-break: break-all;
+}
+
+.session-venue {
+    word-break: break-all;
+}
+
+.session-rule {
+    border-top: 1px solid #f2f2f2;
+}
+</style>

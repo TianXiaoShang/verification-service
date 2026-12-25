@@ -44,7 +44,7 @@
                         <span class="font-semibold" v-if="affrimData.tickets && affrimData.tickets[0]">{{ affrimData.tickets[0].seat_name }}</span>
                         <span class="font-semibold" v-else>{{ affrimData.ticket.seat_name }}</span>
                         <span class="text-14px text-gray-666 ml-5px">
-                            （{{ affrimData.realname }}: {{ affrimData.mobile }}）
+                            （{{ affrimData.realname || '-' }}: {{ affrimData.mobile || '-' }}）
                         </span>
                     </div>
                     <!-- 次数 -->
@@ -81,7 +81,7 @@
                         <div class="">
                             <div class="font-semibold text-16px">{{ item.seat_name }}</div>
                             <div class="text-14px text-gray-666 mt-5px">
-                                {{ item.realname || affrimData.realname }}: {{ item.mobile || affrimData.mobile }}
+                                {{ item.realname || affrimData.realname || '-' }}: {{ item.mobile || affrimData.mobile || '-' }}
                             </div>
                         </div>
                         <u-tag :type="item.disabled ? 'info' : 'primary'" :text="item.disabled ? '已核销' : '核销'"
@@ -194,8 +194,7 @@ export default {
                     this.onScan()
                 }, 1000)
             } else {
-                // 20231115改，非连扫，不弹出确认框，直接自动确认，进行核销
-                this.handleConfirm();
+                this.showConfirmModal = true;
             }
         },
 
